@@ -1,0 +1,76 @@
+#include<iostream>
+#include<vector>
+#include<algorithm>
+#include<climits>
+using namespace std;
+
+int CoinChange(int size, vector<char>& items, vector<int>& coins, int amount)
+{
+    vector<vector<int>> dp(size+1, vector<int>(amount+1, INT_MAX-1));
+
+    for(int r=1; r<=size; r++)
+    {
+        dp[r][0] = 0;
+    }
+
+    for(int r=1; r<=size; r++)
+    {
+        for(int c=1; c<=amount; c++)
+        {
+            if(c >= coins[r-1])
+            {
+                dp[r][c] = min(dp[r-1][c], 1 + dp[r][c - coins[r-1]]);
+            }
+            else
+            {
+                dp[r][c] = dp[r-1][c];
+            }
+        }
+    }
+
+    int remaining = amount;
+    cout << "Chosen coins: ";
+
+    for(int r=size; r>0 && remaining>0; )
+    {
+        if(dp[r][remaining] == dp[r-1][remaining])
+        {
+            r--;
+        }
+        else
+        {
+            cout << coins[r-1] << " ";
+            remaining -= coins[r-1];
+        }
+    }
+    cout << endl;
+
+    return dp[size][amount];
+}
+
+int main()
+{
+    int size;
+    cout << "Enter the size: ";
+    cin >> size;
+
+    vector<char> items(size);
+    vector<int> coins(size);
+    for(int k=0; k<size; k++)
+    {
+        cout << "Enter the item number-" << k+1 << ":";
+        cin >> items[k];
+
+        cout << "Enter the coins of-" << k+1 << ":";
+        cin >> coins[k];
+    }
+
+    int amount;
+    cout << "Enter the amount: ";
+    cin >> amount;
+
+    int outcome = CoinChange(size, items, coins, amount);
+    cout << "Minimum coins needed: " << outcome << endl;
+
+    return 0;
+}
